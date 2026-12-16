@@ -105,7 +105,7 @@ export const handler: Handler = async (event) => {
     return response(200, {
       ok: true,
       configured: Boolean(process.env.OPENAI_API_KEY),
-      model: process.env.OPENAI_MODEL || 'gpt-5.6',
+      model: process.env.OPENAI_MODEL || 'gpt-5.5',
     }, origin)
   }
   if (event.httpMethod !== 'POST') return response(405, { error: 'Use POST for Memory Director requests.' }, origin)
@@ -137,7 +137,7 @@ export const handler: Handler = async (event) => {
     // Keep enough room to validate and return the deterministic plan if the model is slow.
     const client = new OpenAI({ apiKey, timeout: 52_000, maxRetries: 0 })
     const result = await client.responses.parse({
-      model: process.env.OPENAI_MODEL || 'gpt-5.6',
+      model: process.env.OPENAI_MODEL || 'gpt-5.5',
       store: false,
       reasoning: { effort: 'none' },
       instructions,
@@ -147,7 +147,7 @@ export const handler: Handler = async (event) => {
     })
     const parsed = result.output_parsed
     if (!parsed) throw new Error('Structured response was empty.')
-    return response(200, { plan: memoryPlanSchema.parse(parsed), source: 'openai', model: process.env.OPENAI_MODEL || 'gpt-5.6' }, origin)
+    return response(200, { plan: memoryPlanSchema.parse(parsed), source: 'openai', model: process.env.OPENAI_MODEL || 'gpt-5.5' }, origin)
   } catch (error) {
     console.error('OpenAI Memory Director request failed.', error instanceof Error ? error.message : 'Unknown error')
     return response(200, { plan: fallback, source: 'deterministic-fallback', model: null, notice: 'The live direction was unavailable, so a grounded local structure was used.' }, origin)
